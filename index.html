@@ -168,10 +168,10 @@ var BUNDLE_COL = "cloud_code_bundle";
 var CACHE_DB_NAME = "UGT_AutoSync_DB_" + firebaseConfig.projectId;
 var CACHE_STORE = "bundles";
 var CACHE_SCHEMA = 8;
-var BUILD_SYNC_ID = "sync_1796551864243_b3_r101";
+var BUILD_SYNC_ID = "sync_1796560704361_b3_r101";
 var EXPECTED_BASE_VERSION = 3;
 var USE_CLOUD_SHIELD = true;
-var EXPECTED_SHIELD_VERSION = 388;
+var EXPECTED_SHIELD_VERSION = 399;
 var FS_BASE = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) + "/databases/(default)/documents/artifacts/" + encodeURIComponent(APP_ID) + "/public/data/" + encodeURIComponent(BUNDLE_COL) + "/";
 var params = new URLSearchParams(window.location.search);
 var targetPageId = (window.__UG_PREVIEW_PAGE_ID__ || params.get("page") || "").replace(/[^a-zA-Z0-9_]/g, "");
@@ -655,7 +655,9 @@ await reactWait; await mountBaseBundle(pData.payloadObj); return;
 var activeManId = useBackup ? "backup_manifest" : "manifest", activePref = useBackup ? "backup_chunk_" : "chunk_", activeKey = useBackup ? "backup_base_bundle" : "base_bundle";
 var preCachedBase = forceFresh ? null : await idbGet(activeKey);
 var preCachedShield = forceFresh ? null : await idbGet("cloud_permanent_shield_v1");
-var canInstantCacheBoot = !!(preCachedBase && preCachedBase.schema === CACHE_SCHEMA && preCachedBase.payloadStr && (!USE_CLOUD_SHIELD || (preCachedShield && preCachedShield.jsCode)));
+var savedSyncTag = forceFresh ? "" : String((await idbGet("last_build_sync_id")) || "");
+var sameBuildSync = !!(savedSyncTag && savedSyncTag.indexOf(BUILD_SYNC_ID) === 0);
+var canInstantCacheBoot = !!(sameBuildSync && preCachedBase && preCachedBase.schema === CACHE_SCHEMA && preCachedBase.payloadStr && (!USE_CLOUD_SHIELD || (preCachedShield && preCachedShield.jsCode && Number(preCachedShield.shieldVersion || 0) >= EXPECTED_SHIELD_VERSION)));
 if (canInstantCacheBoot) {
 if (USE_CLOUD_SHIELD && preCachedShield) {
 await loadAndMountCloudPermanentShield({ shieldVersion: preCachedShield.shieldVersion || 1, cssText: preCachedShield.cssText || "", jsCode: preCachedShield.jsCode || "" });
